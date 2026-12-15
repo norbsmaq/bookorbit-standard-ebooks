@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "type": "standard-ebooks",
-  "version": "1.1.1",
-  "sourceUrl": "https://raw.githubusercontent.com/norbsmaq/bookorbit-standard-ebooks/cfb2f862fa1b948d0b7f1f9ab74d755c946c2f8f/index.mjs",
-  "sha256": "c903f52ddbc623aac5535dc93b8c7ca9fab2ed4dbfa019a785cadce436940184",
-  "signature": "ZrxybbpRqDKNum8EdN+NVwqc44BjF/MAKPxosJD+cqSeAo9VH9JQRAZygZX2A+KEKLOitG/9PeaSBASB88vADg=="
+  "version": "1.1.2",
+  "sourceUrl": "https://raw.githubusercontent.com/norbsmaq/bookorbit-standard-ebooks/95b1b157eb8bca08512637f536b842bbd959a842/index.mjs",
+  "sha256": "7b1e11dc01200b8278ac98cf5e96af513510894ecc46ffa621bdc02ce44a41af",
+  "signature": "N6iIUTME1xRQJARxsddQiDKfWpyi9k34GGPX+osK80XdiWD0EUSPTh+KZNKjeGHKEYbNb41Et8aD9UgJiLKdAA=="
 }
