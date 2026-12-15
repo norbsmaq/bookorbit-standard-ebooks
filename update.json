@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "type": "standard-ebooks",
+  "version": "1.1.0",
+  "sourceUrl": "https://raw.githubusercontent.com/norbsmaq/bookorbit-standard-ebooks/1d5741c277a9571ad6a5a5835b945e4fc609aad3/index.mjs",
+  "sha256": "ef64d4baad2bc935abb9d79edac78a8457b917ec364070e8a8c30d50892d0736",
+  "signature": "AyoPwqgDqHMJe+6ZEecoCSk9x7AfiOqMRKsZLKjOEUrKWhcjfckNIjHZG5Sgn6p6HeW82/ZCSRxySJmsa+auCA=="
+}
