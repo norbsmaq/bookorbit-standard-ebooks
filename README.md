@@ -24,6 +24,16 @@ Standard Ebooks only offers its OPDS feeds to [Patrons Circle](https://standarde
 
 This plugin downloads files itself, so no download client is needed. As with other direct-download plugins, BookOrbit needs a default destination for ebooks (Settings > System > Requests).
 
+**Installing without the browser:** copy `index.mjs` to `/data/plugins/indexers/standard-ebooks/index.mjs` inside the BookOrbit container (`/data` is the app data volume), restart BookOrbit, then carry on from step 3.
+
+**Membership mode status:** the Patrons Circle (OPDS) mode was written from Standard Ebooks' own feed code and tested against a sample feed, but not yet against a real Patrons Circle account. The no-membership mode is tested end to end against the live site.
+
+## Trust
+
+A plugin runs inside the BookOrbit process, with that process's access: your database, your library files and your encryption key. That is why this plugin is a single file with no dependencies, so you can read [index.mjs](index.mjs) before installing it.
+
+BookOrbit also enforces some limits whatever a plugin does. Network access only goes through its own checks (private-address policy, size limits and a deadline per request), resolved download URLs are checked again before anything is downloaded, and plugin errors show up as ordinary indexer failures. Updates are only installed when their Ed25519 signature matches the key the installed copy already trusts (see [Updates](#updates)).
+
 ## Updates
 
 From version 1.1.1 the plugin publishes signed updates, the same way the Project Gutenberg plugin does. BookOrbit checks for a new version every 12 hours and installs it only if it carries a valid signature from this repository's key.
@@ -42,18 +52,6 @@ Standard Ebooks answers a plain request for a book file with a "thank you" page 
 ## Being polite to Standard Ebooks
 
 Standard Ebooks is a small, donation-funded project. The plugin makes one request per search, reads a book's page only for the release you actually grab, sends a User-Agent that names itself, and reports rate limiting (HTTP 429) as such instead of retrying. The site limits downloads per IP address (at the time of writing, it blocks an address that makes more than 35 in 30 seconds or more than 100 in 6 hours without being logged in), so avoid bulk-grabbing hundreds of books at once. If you use Standard Ebooks a lot, consider [supporting them](https://standardebooks.org/donate).
-
-## Development
-
-`index.mjs` has no dependencies, following BookOrbit's plugin contract (`packages/plugin-api` in the BookOrbit repo): a single ES module, at most 512 KB, that only reaches the network through `host.fetch`.
-
-Offline checks against saved excerpts of the site's pages and feed:
-
-```sh
-node test/run.mjs
-```
-
-The public-page mode was checked end to end against the live site on 2026-12-15 (search, book page, thank you page, and a real file download). The membership (OPDS) mode was written from Standard Ebooks' published feed template and tested against a sample feed, not against a live Patrons Circle account.
 
 ## License
 
