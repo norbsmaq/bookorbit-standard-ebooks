@@ -26,9 +26,9 @@ This plugin downloads files itself, so no download client is needed. As with oth
 
 ## Updates
 
-From version 1.1.0 the plugin publishes signed updates, the same way the Project Gutenberg plugin does. BookOrbit checks for a new version every 12 hours and installs it only if it carries a valid signature from this repository's key.
+From version 1.1.1 the plugin publishes signed updates, the same way the Project Gutenberg plugin does. BookOrbit checks for a new version every 12 hours and installs it only if it carries a valid signature from this repository's key.
 
-- Install 1.1.0 or later by hand once (older copies don't know where to look for updates).
+- Install 1.1.1 or later by hand once (older copies don't know where to look for updates).
 - In Settings > Server > Requests, turn on automatic updates for Standard Ebooks if you want new versions installed without asking. Otherwise use **Check for updates** and install them yourself.
 
 ### Releasing (maintainers)

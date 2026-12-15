@@ -75,4 +75,4 @@ jobs:
           git show "$commit:index.mjs" > dist/index.mjs
           echo "$(node -p "require('./update.json').sha256")  dist/index.mjs" | sha256sum -c -
           gh release create "v$version" dist/index.mjs --target "$commit" --title "v$version" \
-            --notes "Download **index.mjs** below and upload it in BookOrbit under Settings > Server > Requests > Install plugin. Installed copies of 1.1.0 or later can update themselves; see the README."
+            --notes "Download **index.mjs** below and upload it in BookOrbit under Settings > Server > Requests > Install plugin. Installed copies of 1.1.1 or later can update themselves; see the README."
