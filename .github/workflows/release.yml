@@ -5,7 +5,9 @@ name: Test and release
 # v<version>, and publishes a GitHub release with index.mjs attached, so the newest file is always at
 # https://github.com/norbsmaq/bookorbit-standard-ebooks/releases/latest/download/index.mjs
 #
-# Signing needs the repository secret SIGNING_KEY (the Ed25519 private key, PEM or unencrypted OpenSSH).
+# Signing needs the secret SIGNING_KEY (the Ed25519 private key, PEM or unencrypted OpenSSH), kept in
+# the `plugin-signing` environment. Give that environment a required reviewer, so nothing is signed
+# until the maintainer approves the run, and limit it to the main branch.
 
 on:
   push:
@@ -24,6 +26,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    outputs:
+      pending: ${{ steps.pending.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,11 +36,16 @@ jobs:
         with:
           node-version: 24
       - run: node test/run.mjs
+      # Reads index.mjs as text; never runs the plugin. Empty unless the version was raised.
+      - id: pending
+        run: echo "version=$(node scripts/release.mjs pending)" >> "$GITHUB_OUTPUT"
 
   release:
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Only a raised version reaches the signing environment, so ordinary pushes ask for no approval.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.test.outputs.pending != ''
     runs-on: ubuntu-24.04
+    environment: plugin-signing
     permissions:
       contents: write
     steps:
