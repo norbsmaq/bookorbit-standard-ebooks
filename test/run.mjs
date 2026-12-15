@@ -25,7 +25,10 @@ const host = {
     if (u.pathname === '/ebooks') return html(u.searchParams.get('query').includes('zzz') ? '<main></main>' : fixture('search.html'));
     if (u.pathname === '/ebooks/mary-shelley/frankenstein') return html(fixture('book.html'));
     if (u.pathname.includes('/downloads/')) {
-      return html(fixture('thanks.html').replace('/ebooks/mary-shelley/frankenstein/downloads/mary-shelley_frankenstein.kepub.epub', u.pathname));
+      // Standard Ebooks serves its pages as XHTML to every client except Safari.
+      return new Response(fixture('thanks.html').replace('/ebooks/mary-shelley/frankenstein/downloads/mary-shelley_frankenstein.kepub.epub', u.pathname), {
+        headers: { 'content-type': 'application/xhtml+xml; charset=utf-8' },
+      });
     }
     return new Response('not found', { status: 404 });
   },

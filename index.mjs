@@ -39,7 +39,7 @@ const BOOKORBIT_FORMAT = { epub: 'epub', kepub: 'kepub', azw3: 'azw3', 'advanced
 
 export default {
   apiVersion: 1,
-  version: '1.0.0',
+  version: '1.0.1',
   type: 'standard-ebooks',
   label: 'Standard Ebooks',
   /**
@@ -264,7 +264,9 @@ function formatPreference(config) {
 async function tokenUrl(fileUrl, config, host) {
   const response = await send(host, fileUrl, 'text/html,*/*');
   const type = response.headers.get('content-type') ?? '';
-  if (!/^text\/html\b/i.test(type)) {
+  // The thank you page is served as `application/xhtml+xml` to most clients and as `text/html`
+  // only to Safari, so anything that is not plainly a page is taken to be the file itself.
+  if (!/^(?:text\/html|application\/xhtml\+xml|text\/xml|application\/xml)\b/i.test(type)) {
     await response.body?.cancel?.().catch(() => {});
     return fileUrl;
   }
