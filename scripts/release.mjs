@@ -4,7 +4,7 @@
 //   node scripts/release.mjs pending   print the version in index.mjs if update.json is behind it, else nothing
 //   node scripts/release.mjs sign      sign index.mjs as committed at COMMIT and write update.json
 //
-// `sign` reads the PEM private key from the SIGNING_KEY environment variable and the commit from
+// `sign` reads the private key (PEM, or OpenSSH from ssh-keygen) from the SIGNING_KEY environment variable and the commit from
 // COMMIT (GitHub Actions passes GITHUB_SHA). The manifest pins the raw file at that commit, so the
 // bytes BookOrbit downloads are exactly the bytes that were signed.
 
@@ -32,6 +32,48 @@ function newer(a, b) {
   return false;
 }
 
+/**
+ * A PEM (PKCS#8) Ed25519 key, or an unencrypted OpenSSH one as `ssh-keygen -t ed25519 -N ""` writes
+ * it, which Node cannot read itself. For OpenSSH the 32-byte seed is taken from the private section
+ * and wrapped as PKCS#8.
+ */
+function loadKey(text) {
+  const trimmed = text.trim();
+  if (!trimmed.includes('BEGIN OPENSSH PRIVATE KEY')) return createPrivateKey(trimmed);
+
+  const body = Buffer.from(trimmed.replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''), 'base64');
+  let at = 0;
+  const magic = 'openssh-key-v1\0';
+  if (body.subarray(0, magic.length).toString('latin1') !== magic) throw new Error('not an OpenSSH private key');
+  at = magic.length;
+  const chunk = () => {
+    const length = body.readUInt32BE(at);
+    const value = body.subarray(at + 4, at + 4 + length);
+    at += 4 + length;
+    return value;
+  };
+  if (chunk().toString() !== 'none' || chunk().toString() !== 'none') throw new Error('the OpenSSH key must not have a passphrase');
+  chunk(); // KDF options
+  if (body.readUInt32BE(at) !== 1) throw new Error('expected exactly one key');
+  at += 4;
+  chunk(); // public key blob
+  const secret = chunk();
+  at = 0;
+  const read = () => {
+    const length = secret.readUInt32BE(at);
+    const value = secret.subarray(at + 4, at + 4 + length);
+    at += 4 + length;
+    return value;
+  };
+  if (secret.readUInt32BE(0) !== secret.readUInt32BE(4)) throw new Error('the OpenSSH key failed its check bytes');
+  at = 8;
+  if (read().toString() !== 'ssh-ed25519') throw new Error('the OpenSSH key is not Ed25519');
+  read(); // public key
+  const seed = read().subarray(0, 32);
+  const pkcs8 = Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), seed]);
+  return createPrivateKey({ key: pkcs8, format: 'der', type: 'pkcs8' });
+}
+
 const command = process.argv[2];
 
 if (command === 'pending') {
@@ -48,7 +90,7 @@ if (command === 'pending') {
   if (!version || !VERSION.test(version)) throw new Error('index.mjs has no plain x.y.z version');
   if (!newer(version, published())) throw new Error(`update.json is already at ${published()}`);
 
-  const privateKey = createPrivateKey(process.env.SIGNING_KEY);
+  const privateKey = loadKey(process.env.SIGNING_KEY);
   const signer = createPublicKey(privateKey).export({ format: 'jwk' }).x;
   if (publicKeyIn(text) !== signer) throw new Error('the signing key does not match the public key in index.mjs');
 

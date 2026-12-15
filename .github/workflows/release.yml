@@ -5,7 +5,7 @@ name: Test and release
 # v<version>, and publishes a GitHub release with index.mjs attached, so the newest file is always at
 # https://github.com/norbsmaq/bookorbit-standard-ebooks/releases/latest/download/index.mjs
 #
-# Signing needs the repository secret SIGNING_KEY (the Ed25519 private key, PEM).
+# Signing needs the repository secret SIGNING_KEY (the Ed25519 private key, PEM or unencrypted OpenSSH).
 
 on:
   push:
