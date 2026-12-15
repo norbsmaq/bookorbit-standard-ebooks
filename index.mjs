@@ -39,7 +39,7 @@ const BOOKORBIT_FORMAT = { epub: 'epub', kepub: 'kepub', azw3: 'azw3', 'advanced
 
 export default {
   apiVersion: 1,
-  version: '1.1.1',
+  version: '1.1.2',
   /**
    * Signed updates. BookOrbit checks this manifest every 12 hours and installs a newer version
    * only if its Ed25519 signature verifies against this key. See README "Updates".
