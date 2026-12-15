@@ -39,7 +39,15 @@ const BOOKORBIT_FORMAT = { epub: 'epub', kepub: 'kepub', azw3: 'azw3', 'advanced
 
 export default {
   apiVersion: 1,
-  version: '1.0.1',
+  version: '1.1.0',
+  /**
+   * Signed updates. BookOrbit checks this manifest every 12 hours and installs a newer version
+   * only if its Ed25519 signature verifies against this key. See README "Updates".
+   */
+  update: {
+    manifestUrl: 'https://raw.githubusercontent.com/norbsmaq/bookorbit-standard-ebooks/main/update.json',
+    ed25519PublicKey: 'lnZXKv-CoWAqXxmLqAdZ7SI7mm-RspguEUODs4QWIdI',
+  },
   type: 'standard-ebooks',
   label: 'Standard Ebooks',
   /**

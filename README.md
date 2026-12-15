@@ -15,7 +15,7 @@ Standard Ebooks only offers its OPDS feeds to [Patrons Circle](https://standarde
 
 ## Install
 
-1. Download [`index.mjs`](index.mjs).
+1. Download **[index.mjs](https://github.com/norbsmaq/bookorbit-standard-ebooks/releases/latest/download/index.mjs)** (always the latest release).
 2. In BookOrbit, go to **Settings > Server > Requests** and use **Install plugin** to upload `index.mjs` (superuser only).
 3. On the same page, add an indexer and pick **Standard Ebooks** as its type. Leave the base URL as `https://standardebooks.org`.
 4. Optional: if you are a Patrons Circle member, put your Patrons Circle email address in the field BookOrbit labels **API key**. Leave it blank otherwise.
@@ -23,6 +23,17 @@ Standard Ebooks only offers its OPDS feeds to [Patrons Circle](https://standarde
 6. Use **Test** to check it answers.
 
 This plugin downloads files itself, so no download client is needed. As with other direct-download plugins, BookOrbit needs a default destination for ebooks (Settings > System > Requests).
+
+## Updates
+
+From version 1.1.0 the plugin publishes signed updates, the same way the Project Gutenberg plugin does. BookOrbit checks for a new version every 12 hours and installs it only if it carries a valid signature from this repository's key.
+
+- Install 1.1.0 or later by hand once (older copies don't know where to look for updates).
+- In Settings > Server > Requests, turn on automatic updates for Standard Ebooks if you want new versions installed without asking. Otherwise use **Check for updates** and install them yourself.
+
+### Releasing (maintainers)
+
+Raise `version` in `index.mjs` and push to `main`. The GitHub Actions workflow runs the checks, signs that exact commit into `update.json` with the `SIGNING_KEY` repository secret, and publishes a GitHub release with `index.mjs` attached. The signing key never leaves the secret, and `scripts/release.mjs` never runs the plugin's code.
 
 ## How downloads work
 

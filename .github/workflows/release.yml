@@ -1,0 +1,78 @@
+name: Test and release
+
+# Every push and pull request runs the offline checks. A push to main that raises `version` in
+# index.mjs also signs that exact commit for BookOrbit's update channel (update.json), tags it
+# v<version>, and publishes a GitHub release with index.mjs attached, so the newest file is always at
+# https://github.com/norbsmaq/bookorbit-standard-ebooks/releases/latest/download/index.mjs
+#
+# Signing needs the repository secret SIGNING_KEY (the Ed25519 private key, PEM).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+      - run: node test/run.mjs
+
+  release:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+
+      - name: Sign a new version
+        id: sign
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          version="$(node scripts/release.mjs pending)"
+          if [ -z "$version" ]; then echo "No new version to sign."; exit 0; fi
+          if [ -z "$SIGNING_KEY" ]; then echo "::error::Version $version needs signing, but the SIGNING_KEY secret is not set."; exit 1; fi
+          node scripts/release.mjs sign
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add update.json
+          git commit -m "Sign v$version for the update channel"
+          git push origin HEAD:main
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./update.json').version")"
+          source="$(node -p "require('./update.json').sourceUrl")"
+          commit="$(echo "$source" | sed -E 's#^https://raw.githubusercontent.com/[^/]+/[^/]+/([0-9a-f]{40})/index.mjs$#\1#')"
+          if gh release view "v$version" >/dev/null 2>&1; then echo "Release v$version already exists."; exit 0; fi
+          mkdir -p dist
+          git show "$commit:index.mjs" > dist/index.mjs
+          echo "$(node -p "require('./update.json').sha256")  dist/index.mjs" | sha256sum -c -
+          gh release create "v$version" dist/index.mjs --target "$commit" --title "v$version" \
+            --notes "Download **index.mjs** below and upload it in BookOrbit under Settings > Server > Requests > Install plugin. Installed copies of 1.1.0 or later can update themselves; see the README."
