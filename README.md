@@ -31,9 +31,6 @@ From version 1.1.1 the plugin publishes signed updates, the same way the Project
 - Install 1.1.1 or later by hand once (older copies don't know where to look for updates).
 - In Settings > Server > Requests, turn on automatic updates for Standard Ebooks if you want new versions installed without asking. Otherwise use **Check for updates** and install them yourself.
 
-### Releasing (maintainers)
-
-Raise `version` in `index.mjs` and push to `main`. The GitHub Actions workflow runs the checks, signs that exact commit into `update.json` with the `SIGNING_KEY` repository secret (an Ed25519 private key, either PEM or an unencrypted OpenSSH key from `ssh-keygen -t ed25519`), and publishes a GitHub release with `index.mjs` attached. The signing key never leaves the secret, and `scripts/release.mjs` never runs the plugin's code.
 
 ## How downloads work
 
